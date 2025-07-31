@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('q_a_s', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('meeting_id')->constrained('meetings')->onDelete('cascade'); // مفتاح خارجي لجدول Meetings
+            $table->foreignId('meeting_id')->constrained('meetings')->onDelete('cascade');
             $table->text('question');
-            $table->text('answer')->nullable(); // الإجابة يمكن أن تكون null في البداية
+            $table->text('answer')->nullable();
             $table->timestamps();
         });
     }

@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('transcripts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('meeting_id')->constrained('meetings')->onDelete('cascade'); // مفتاح خارجي لجدول Meetings
-            $table->foreignId('speaker_id')->constrained('speakers')->onDelete('cascade'); // مفتاح خارجي لجدول Speakers
+            $table->foreignId('meeting_id')->constrained('meetings')->onDelete('cascade');
+            $table->foreignId('speaker_id')->constrained('speakers')->onDelete('cascade');
             $table->text('content');
             $table->timestamps();
         });

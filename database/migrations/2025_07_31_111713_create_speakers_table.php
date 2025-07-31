@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('speakers', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('meeting_id')->constrained('meetings')->onDelete('cascade'); // مفتاح خارجي لجدول Meetings
+            $table->foreignId('meeting_id')->constrained('meetings')->onDelete('cascade');
             $table->string('name');
             $table->timestamps();
         });

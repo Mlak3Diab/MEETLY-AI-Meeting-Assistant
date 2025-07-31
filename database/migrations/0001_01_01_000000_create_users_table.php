@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id(); // PK
             $table->string('name');
-            $table->string('email')->unique(); // يجب أن يكون البريد الإلكتروني فريدًا
-            $table->timestamp('email_verified_at')->nullable(); // عمود افتراضي لـ Laravel
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->rememberToken(); // عمود افتراضي لـ Laravel لتذكر تسجيل الدخول
-            $table->timestamps(); // created_at و updated_at
+            $table->rememberToken();
+            $table->timestamps();
         });
     }
 

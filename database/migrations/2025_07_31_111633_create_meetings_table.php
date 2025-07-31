@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('meetings', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->integer('duration')->nullable(); // المدة بالدقائق مثلاً، يمكن أن تكون null
+            $table->integer('duration')->nullable();
             $table->date('meeting_date');
-            $table->integer('number_of_speakers')->default(0); // عدد المتحدثين، قيمة افتراضية 0
+            $table->integer('number_of_speakers')->default(0);
             $table->timestamps();
         });
     }

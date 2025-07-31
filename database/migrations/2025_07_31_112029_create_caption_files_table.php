@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('caption_files', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade'); // مفتاح خارجي لجدول Users
-            $table->string('file'); // مسار أو اسم الملف
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->string('file');
 
             $table->timestamps();
         });
