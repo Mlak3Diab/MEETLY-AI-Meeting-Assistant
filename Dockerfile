@@ -4,7 +4,7 @@ FROM php:8.2-fpm
 # Set the working directory inside the container
 WORKDIR /var/www/html
 
-# Install system dependencies required by Laravel and PHP extensions
+# Install system dependencies and PHP extensions
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg-dev \
     libfreetype-dev \
+    libpq-dev \  # هذا هو السطر الذي أضفناه
     zip \
     && rm -rf /var/lib/apt/lists/*
 
