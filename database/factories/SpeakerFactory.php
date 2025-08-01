@@ -10,7 +10,6 @@ class SpeakerFactory extends Factory
     public function definition(): array
     {
         return [
-            'meeting_id' => Meeting::factory(),
             'name' => fake()->name(),
         ];
     }
