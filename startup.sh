@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "Running migrations and seeding the database..."
-php artisan migrate --force
+php artisan migrate:fresh --force
 php artisan db:seed --force
 
 echo "Starting Laravel server..."
