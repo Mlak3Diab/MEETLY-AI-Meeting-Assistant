@@ -4,7 +4,7 @@ FROM php:8.2-fpm
 # Set the working directory inside the container
 WORKDIR /var/www/html
 
-# Install system dependencies and PHP extensions required by Laravel
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -14,18 +14,19 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg-dev \
     libfreetype-dev \
-    && rm -rf /var/lib/apt/lists/* \
-    && docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
+    && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
-# Copy composer files to install dependencies
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader
-
-# Copy the rest of the application source code into the container
+# Copy the application source code into the container (this is the key change)
 COPY . .
+
+# Install PHP extensions required by Laravel
+RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
+
+# Run Composer install now that all files (including artisan) are present
+RUN composer install --no-dev --optimize-autoloader
 
 # Configure directory permissions
 RUN chown -R www-data:www-data /var/www/html
