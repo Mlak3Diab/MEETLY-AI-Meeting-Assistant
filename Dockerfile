@@ -21,8 +21,6 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 COPY . .
 RUN chown -R www-data:www-data /var/www/html
 
-# Configure Nginx or Apache to serve from public/index.php
-COPY .docker/nginx/default.conf /etc/nginx/sites-enabled/default
 
 # Expose port 9000 for PHP-FPM
 EXPOSE 9000
