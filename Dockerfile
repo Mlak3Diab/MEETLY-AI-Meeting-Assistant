@@ -20,11 +20,12 @@ RUN apt-get update && apt-get install -y \
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
-# Copy the application source code into the container
-COPY . /var/www/html
-
-# This is the new, crucial line!
+# Copy composer files to install dependencies
+COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader
+
+# Copy the rest of the application source code into the container
+COPY . .
 
 # Configure directory permissions
 RUN chown -R www-data:www-data /var/www/html
