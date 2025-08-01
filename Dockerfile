@@ -28,7 +28,7 @@ RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
 # Run Composer install now that all files (including artisan) are present
 RUN composer install --no-dev --optimize-autoloader
 # Run database migrations and seeders (this is the new, crucial line)
-RUN php artisan migrate --force && php artisan db:seed
+RUN php artisan migrate --force && php artisan db:seed --force
 
 # Configure directory permissions
 RUN chown -R www-data:www-data /var/www/html
