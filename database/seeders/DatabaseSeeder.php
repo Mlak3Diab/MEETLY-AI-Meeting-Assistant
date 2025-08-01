@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
         Factory::create('en_US');
@@ -30,6 +27,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'name' => explode('@', $email)[0],
                     'password' => Hash::make('password'),
+                    'email_verified_at' => now(),
                 ]
             );
         }
