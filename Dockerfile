@@ -4,24 +4,14 @@ FROM php:8.2-fpm
 # Set the working directory inside the container
 WORKDIR /var/www/html
 
-# Install system dependencies and PHP extensions
-RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
-    libzip-dev \
-    libonig-dev \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype-dev \
-    libpq-dev \  # هذا هو السطر الذي أضفناه
-    zip \
-    && rm -rf /var/lib/apt/lists/*
+# Install system dependencies
+RUN apt-get update && apt-get install -y git libzip-dev libonig-dev libpq-dev zip unzip
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
 # Install PHP extensions required by Laravel
-RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
+RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath zip
 
 # Copy the application source code into the container
 COPY . /var/www/html
