@@ -21,7 +21,7 @@ class AuthController extends Controller
     {
         $user = $this->authService->registerUser($request->validated());
 
-        return Response::success('User registered successfully!', $user, 201);
+        return Response::success('Registration successful! Please verify your email.', ['user' => $user], 201);
     }
 
     public function login(LoginRequest $request): JsonResponse
@@ -30,6 +30,10 @@ class AuthController extends Controller
 
         if ($token) {
             return Response::success('Login successful!', ['token' => $token]);
+        }
+        $user = \App\Models\User::where('email', $request->email)->first();
+        if ($user && !$user->hasVerifiedEmail()) {
+            return Response::error('Please verify your email address.', 403); // 403 Forbidden
         }
 
         return Response::error('Invalid credentials.', 401);
