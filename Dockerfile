@@ -20,7 +20,5 @@ COPY . /var/www/html
 RUN chown -R www-data:www-data /var/www/html
 
 # Expose port 9000 for PHP-FPM
-EXPOSE 9000
-
-# The command to start the PHP-FPM server
-CMD ["php-fpm"]
+EXPOSE 8000
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
