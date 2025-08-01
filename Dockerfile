@@ -1,29 +1,35 @@
-# Use the official PHP image with FPM
+# Use the official PHP 8.2 FPM image as the base
 FROM php:8.2-fpm
 
-# Set the working directory
+# Set the working directory inside the container
 WORKDIR /var/www/html
 
-# Install system dependencies and PHP extensions
+# Install system dependencies required by Laravel and PHP extensions
 RUN apt-get update && apt-get install -y \
     git \
-    curl \
-    libonig-dev \
-    libzip-dev \
     unzip \
-    && rm -rf /var/lib/apt/lists/* \
-    && docker-php-ext-install pdo_mysql pdo_pgsql zip mbstring exif pcntl bcmath
+    libzip-dev \
+    libonig-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype-dev \
+    zip \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
-# Copy project files and set permissions
-COPY . .
+# Install PHP extensions required by Laravel
+RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
+
+# Copy the application source code into the container
+COPY . /var/www/html
+
+# Configure directory permissions
 RUN chown -R www-data:www-data /var/www/html
-
 
 # Expose port 9000 for PHP-FPM
 EXPOSE 9000
 
-# Start PHP-FPM
+# The command to start the PHP-FPM server
 CMD ["php-fpm"]
