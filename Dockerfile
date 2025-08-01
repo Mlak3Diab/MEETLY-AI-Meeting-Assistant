@@ -5,13 +5,21 @@ FROM php:8.2-fpm
 WORKDIR /var/www/html
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y git libzip-dev libonig-dev libpq-dev zip unzip
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    libzip-dev \
+    libonig-dev \
+    libpq-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype-dev
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
 # Install PHP extensions required by Laravel
-RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath zip
+RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
 
 # Copy the application source code into the container
 COPY . /var/www/html
@@ -19,6 +27,8 @@ COPY . /var/www/html
 # Configure directory permissions
 RUN chown -R www-data:www-data /var/www/html
 
-# Expose port 9000 for PHP-FPM
+# Expose port 8000 for Laravel's built-in server
 EXPOSE 8000
+
+# The command to start the Laravel development server
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
