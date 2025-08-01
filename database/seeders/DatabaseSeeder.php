@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             'KhalidSinan01@gmail.com',
             'masaalayobi@gmail.com',
             'rdwa516@gmail.com',
-            'ayat.hlw@gmail.com'
+            'ayat.hlw123@gmail.com'
         ];
 
         foreach ($users as $email) {
