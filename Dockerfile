@@ -24,7 +24,7 @@ COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 COPY . .
 
 # Install Composer dependencies
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install
 
 # Configure directory permissions
 RUN chown -R www-data:www-data /var/www/html
