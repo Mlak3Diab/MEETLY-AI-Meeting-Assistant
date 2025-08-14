@@ -14,8 +14,7 @@ return new class extends Migration
         Schema::create('transcripts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('meeting_id')->constrained('meetings')->onDelete('cascade');
-            $table->foreignId('speaker_id')->constrained('speakers')->onDelete('cascade');
-            $table->text('content');
+            $table->text('content')->comment('Final, merged and chronologically ordered transcript text');
             $table->timestamps();
         });
     }

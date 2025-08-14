@@ -14,9 +14,11 @@ return new class extends Migration
         Schema::create('caption_files', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('file');
-
+            $table->string('meeting_id')->comment('Google Meet ID from extension for this session');
+            $table->json('raw_captions')->comment('JSON array of captions for a single user session');
             $table->timestamps();
+            $table->index('meeting_id');
+
         });
     }
 

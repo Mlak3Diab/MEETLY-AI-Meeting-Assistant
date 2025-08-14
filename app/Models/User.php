@@ -14,33 +14,19 @@ class User extends Authenticatable implements MustVerifyEmail
 
     use HasApiTokens, HasFactory, Notifiable;
 
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'email',
         'password',
+        'google_access_token',
+        'google_refresh_token',
+        'google_token_expires_at'
     ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -52,10 +38,6 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(CaptionFile::class);
     }
-
-    /**
-     * The meetings that belong to the user.
-     */
     public function meetings()
     {
         return $this->belongsToMany(Meeting::class, 'user_meeting');

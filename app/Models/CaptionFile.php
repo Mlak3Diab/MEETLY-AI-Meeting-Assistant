@@ -6,14 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class CaptionFile extends Model
 {
-    protected $fillable = [
-        'user_id',
-        'file',
-    ];
+    protected $fillable = ['user_id', 'meeting_id', 'raw_captions'];
+    protected $casts = ['raw_captions' => 'array'];
 
-    /**
-     * Get the user that owns the caption file.
-     */
     public function user()
     {
         return $this->belongsTo(User::class);
