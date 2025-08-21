@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaptionController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MeetingController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -23,9 +25,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/meetings/{meeting}', [MeetingController::class, 'updateTitleMeeting']);
     Route::delete('/meetings/{meeting}', [MeetingController::class, 'deleteMeeting']);
 
+    // AI & Transcription Routes
     Route::post('/upload-raw-caption-file', [CaptionController::class, 'uploadRawCaptionFile']);
     Route::post('/finalize-transcript/{meetId}', [CaptionController::class, 'finalizeMeetingTranscript']);
     Route::get('/meetings/{meetId}/final-transcript', [CaptionController::class, 'getFinalTranscript']);
+
+    // Task Agent Routes
+   // Route::post('/tasks/process/{meetId}', [TaskController::class, 'processMeeting']);
+    // The single, combined endpoint to process tasks and create calendar events
+    Route::post('/tasks/process-and-create/{meetId}', [TaskController::class, 'processAndCreateEvents']);
+    // Google Calendar OAuth Routes
+    Route::get('/google/connect', [GoogleAuthController::class, 'redirectToGoogle'])->name('google.connect');
+    Route::post('/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
 
     Route::get('/user/extension-token', function (Request $request) {
         $user = $request->user();

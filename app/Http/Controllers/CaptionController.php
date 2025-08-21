@@ -9,20 +9,17 @@ use App\Models\Meeting;
 use App\Models\CaptionFile;
 use App\Models\Transcript;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class CaptionController extends Controller
 {
-    protected $taskExtractionService;
-
-    public function __construct(TaskExtractionService $taskExtractionService)
-    {
-        $this->taskExtractionService = $taskExtractionService;
-    }
 
     public function finalizeMeetingTranscript(string $meetId): \Illuminate\Http\JsonResponse
     {
+//        // Get the current user's name to replace "You"
+//        $currentUserName =auth()->user()->name;
         $meeting = Meeting::where('meet_id', $meetId)->first();
         if (!$meeting) {
             return response()->json(['message' => 'Meeting not found.'], 404);
@@ -36,7 +33,19 @@ class CaptionController extends Controller
 
         $allCaptions = new Collection();
         foreach ($captionFileRecords as $record) {
-            $allCaptions = $allCaptions->merge($record->raw_captions);
+            $uploaderUser = $record->user;
+            if ($uploaderUser) {
+                $uploaderName = $uploaderUser->name;
+                $captionsData = $record->raw_captions;
+                if (is_array($captionsData)) {
+                    $modifiedCaptions = collect($captionsData)->map(function ($caption) use ($uploaderName) {
+                        if (strtolower($caption['speaker']) === 'you' || str_starts_with(strtolower($caption['speaker']), 'you ')) {
+                            $caption['speaker'] = $uploaderName;
+                        }
+                        return $caption;
+                    });
+                    $allCaptions = $allCaptions->merge($modifiedCaptions);
+                }}
         }
 
         $uniqueCaptions = [];
@@ -93,35 +102,9 @@ class CaptionController extends Controller
             ['content' => $finalContent]
         );
 
-        $extractedTasks = $this->taskExtractionService->extractTasksFromTranscript($finalContent);
-        foreach ($extractedTasks as $taskData) {
-            Task::create([
-                'meeting_id' => $meeting->id,
-                'task_description' => $taskData['task_description'] ?? null,
-                'assigned_to' => $taskData['assigned_to'] ?? null,
-                'deadline' => $taskData['deadline'] ?? null,
-                'raw_ai_data' => $taskData // Store the full AI output for auditing
-            ]);
-        }
-        $calendarService = new GoogleCalendarService();
-
-        $assignedUser = User::where('name', $taskData['assigned_to'])->first();
-
-            if ($assignedUser && $assignedUser->google_access_token && $taskData['deadline']) {
-                $calendarService->addTaskToCalendar(
-                    $assignedUser,
-                    $taskData['task_description'],
-                    "Added automatically from meeting: {$meeting->title}",
-                    $taskData['deadline']
-                );
-            }
-
-
-
-        Log::info("Extracted tasks for meeting {$meetId}: " . json_encode($extractedTasks));
-
-        return response()->json(['message' => 'Transcript finalized and tasks extracted successfully.', 'transcript_id' => $transcript->id], 200);
-    }
+        // Return a success message and the meeting ID for the frontend to use
+        return response()->json(['message' => 'Transcript finalized successfully.', 'meetingId' => $meetId], 200);
+         }
 
 
     public function getFinalTranscript(string $meetId)
