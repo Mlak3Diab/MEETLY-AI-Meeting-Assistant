@@ -16,6 +16,7 @@ use App\Http\Controllers\VerificationController;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::get('/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
 
 // Protected routes (Auth required)
 Route::middleware('auth:sanctum')->group(function () {
@@ -36,7 +37,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/tasks/process-and-create/{meetId}', [TaskController::class, 'processAndCreateEvents']);
     // Google Calendar OAuth Routes
     Route::get('/google/connect', [GoogleAuthController::class, 'redirectToGoogle'])->name('google.connect');
-    Route::post('/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
 
     Route::get('/user/extension-token', function (Request $request) {
         $user = $request->user();

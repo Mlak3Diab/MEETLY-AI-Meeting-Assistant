@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Google\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,17 +24,29 @@ class GoogleAuthController extends Controller
     $client->setPrompt('consent');
     return $client;
 }
-
     public function redirectToGoogle()
     {
         $client = $this->getGoogleClient();
+        $client->setState(Auth::id());
+
         $authUrl = $client->createAuthUrl();
 
         return response()->json(['auth_url' => $authUrl]);
     }
 
+
     public function handleGoogleCallback(Request $request)
     {
+        $userId = $request->input('state');
+        if (!$userId) {
+            return response()->json(['message' => 'Invalid state parameter.'], 400);
+        }
+
+        $user = User::find($userId);
+        if (!$user) {
+            return response()->json(['message' => 'User not found.'], 404);
+        }
+
         $client = $this->getGoogleClient();
         $authCode = $request->input('code');
 
@@ -50,27 +63,20 @@ class GoogleAuthController extends Controller
 
             $refreshToken = $client->getRefreshToken();
 
-            // بدلاً من Auth::user()، نجيب المستخدم من الـ API Token (لو فيه Authorization header)
-            $user = $request->user();
-            if (!$user) {
-                return response()->json(['message' => 'Unauthenticated'], 401);
-            }
-
-            // حفظ التوكنات بالمستخدم
             $user->google_access_token = $accessToken['access_token'];
             $user->google_refresh_token = $refreshToken;
             $user->google_token_expires_at = now()->addSeconds($accessToken['expires_in']);
             $user->save();
 
-            return response()->json([
-                'message' => 'Successfully connected to Google Calendar!',
-                'google_access_token' => $accessToken['access_token'],
-                'google_refresh_token' => $refreshToken,
-                'expires_in' => $accessToken['expires_in']
-            ], 200);
+            // return redirect('yourapp://google/success');
+            return view('google_callback', ['status' => 'success']);
+//            return response()->json([
+//                'message' => 'Successfully connected to Google Calendar!',
+//            ], 200);
 
         } catch (\Exception $e) {
             Log::error('Google OAuth callback error: ' . $e->getMessage());
+            // return redirect('yourapp://google/failure');
             return response()->json(['message' => 'Something went wrong during authentication. Please try again.'], 500);
         }
     }

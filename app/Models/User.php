@@ -42,4 +42,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsToMany(Meeting::class, 'user_meeting');
     }
+
+    public function tasks()
+    {
+
+        return $this->hasMany(Task::class, 'assigned_to');
+    }
 }
