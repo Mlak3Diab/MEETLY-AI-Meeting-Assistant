@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Meeting extends Model
 {
     use HasFactory;
-    protected $fillable = ['meet_id', 'title', 'duration', 'meeting_date', 'number_of_speakers'];
+    protected $fillable = ['meet_id','last_heartbeat_at', 'title', 'duration', 'meeting_date', 'number_of_speakers','status'];
 
     public function speakers()
     {

@@ -31,6 +31,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/finalize-transcript/{meetId}', [CaptionController::class, 'finalizeMeetingTranscript']);
     Route::get('/meetings/{meetId}/final-transcript', [CaptionController::class, 'getFinalTranscript']);
 
+    // Heartbeat System for meeting status
+    Route::post('/meetings/heartbeat/{meetId}', [MeetingController::class, 'heartbeat']);
+
+    Route::get('/meetings/status/{meetId}', [MeetingController::class, 'getMeetingStatus']);
+
     // Task Agent Routes
    // Route::post('/tasks/process/{meetId}', [TaskController::class, 'processMeeting']);
     // The single, combined endpoint to process tasks and create calendar events

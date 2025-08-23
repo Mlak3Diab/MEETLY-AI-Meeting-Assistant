@@ -14,10 +14,13 @@ return new class extends Migration
         Schema::create('meetings', function (Blueprint $table) {
             $table->id();
             $table->string('meet_id')->unique()->comment('Unique ID from Google Meet URL');
+            $table->timestamp('last_heartbeat_at')->nullable();
             $table->string('title');
             $table->integer('duration')->nullable();
             $table->date('meeting_date');
             $table->integer('number_of_speakers')->default(0);
+            $table->enum('status', ['active', 'complete'])->default('active');
+
             $table->timestamps();
         });
     }

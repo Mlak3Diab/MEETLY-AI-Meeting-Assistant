@@ -8,6 +8,8 @@ use App\Models\Meeting;
 use App\Services\MeetingService;
 use App\Http\Responses\Response;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class MeetingController extends Controller
 {
@@ -66,4 +68,55 @@ class MeetingController extends Controller
 
         return Response::error('Failed to delete meeting.', 500);
     }
+    public function heartbeat(string $meetId): \Illuminate\Http\JsonResponse
+    {
+        $user = Auth::user();
+
+        // Find or create the meeting based on meetId
+        $meeting = Meeting::firstOrCreate(
+            ['meet_id' => $meetId],
+            [
+                'title' => 'Unnamed Meeting - ' . $meetId,
+                'meeting_date' => now(),
+            ]
+        );
+
+        // This ensures the user is linked to the meeting
+        $meeting->users()->syncWithoutDetaching([$user->id]);
+
+        // Update the last heartbeat timestamp
+        $meeting->last_heartbeat_at = now();
+        $meeting->save();
+
+        Log::info("Heartbeat received for meeting {$meetId} from user {$user->id}.");
+        return response()->json(['message' => 'Heartbeat received.'], 200);
+    }
+
+    public function getMeetingStatus(string $meetId): \Illuminate\Http\JsonResponse
+    {
+        $meeting = Meeting::where('meet_id', $meetId)->first();
+
+        if (!$meeting) {
+            return response()->json(['status' => 'not_found'], 404);
+    }
+
+    if (
+        $meeting->last_heartbeat_at &&
+        $meeting->last_heartbeat_at < now()->subSeconds(60) &&
+        $meeting->status !== 'complete'
+    ) {
+        $meeting->status = 'complete';
+        $meeting->save();
+
+        Log::info("Meeting {$meetId} marked as 'complete' via status check due to inactivity.");
+    }
+
+    return response()->json([
+        'status' => $meeting->status,
+        'message' => $meeting->status === 'active'
+            ? 'in progress, you can join with url'
+            : 'finished',
+        'url' => 'https://meet.google.com/'.$meeting->meet_id,
+    ], 200);
+}
 }
