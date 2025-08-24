@@ -80,6 +80,10 @@ class MeetingController extends Controller
                 'meeting_date' => now(),
             ]
         );
+        if ($meeting->status === 'complete') {
+            $meeting->status = 'active';
+            Log::info("Re-activating completed meeting {$meetId} due to new heartbeat from user {$user->id}.");
+        }
 
         // This ensures the user is linked to the meeting
         $meeting->users()->syncWithoutDetaching([$user->id]);
@@ -92,31 +96,20 @@ class MeetingController extends Controller
         return response()->json(['message' => 'Heartbeat received.'], 200);
     }
 
+
     public function getMeetingStatus(string $meetId): \Illuminate\Http\JsonResponse
     {
         $meeting = Meeting::where('meet_id', $meetId)->first();
 
         if (!$meeting) {
             return response()->json(['status' => 'not_found'], 404);
+        }
+        return response()->json([
+            'status' => $meeting->status,
+            'message' => $meeting->status === 'active'
+                ? 'in progress, you can join with url'
+                : 'finished',
+            'url' => 'https://meet.google.com/'.$meeting->meet_id,
+        ], 200);
     }
-
-    if (
-        $meeting->last_heartbeat_at &&
-        $meeting->last_heartbeat_at < now()->subSeconds(60) &&
-        $meeting->status !== 'complete'
-    ) {
-        $meeting->status = 'complete';
-        $meeting->save();
-
-        Log::info("Meeting {$meetId} marked as 'complete' via status check due to inactivity.");
-    }
-
-    return response()->json([
-        'status' => $meeting->status,
-        'message' => $meeting->status === 'active'
-            ? 'in progress, you can join with url'
-            : 'finished',
-        'url' => 'https://meet.google.com/'.$meeting->meet_id,
-    ], 200);
-}
 }
