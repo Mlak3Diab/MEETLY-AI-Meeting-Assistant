@@ -12,6 +12,8 @@ class GoogleAuthController extends Controller
 {
     private function getGoogleClient()
 {
+    //for backend all
+
     $client = new Client();
     $client->setClientId(env('GOOGLE_CLIENT_ID'));
     $client->setClientSecret(env('GOOGLE_CLIENT_SECRET'));
@@ -70,10 +72,6 @@ class GoogleAuthController extends Controller
 
             // return redirect('yourapp://google/success');
             return view('google_callback', ['status' => 'success']);
-//            return response()->json([
-//                'message' => 'Successfully connected to Google Calendar!',
-//            ], 200);
-
         } catch (\Exception $e) {
             Log::error('Google OAuth callback error: ' . $e->getMessage());
             // return redirect('yourapp://google/failure');

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateMeetingTitleRequest;
+use App\Http\Resources\ActiveMeetingResource;
 use App\Http\Resources\MeetingResource;
+use App\Http\Resources\SummaryResource;
+use App\Http\Resources\TranscriptResource;
 use App\Models\Meeting;
 use App\Services\MeetingService;
 use App\Http\Responses\Response;
@@ -68,6 +71,7 @@ class MeetingController extends Controller
 
         return Response::error('Failed to delete meeting.', 500);
     }
+    //for backend
     public function heartbeat(string $meetId): \Illuminate\Http\JsonResponse
     {
         $user = Auth::user();
@@ -96,20 +100,45 @@ class MeetingController extends Controller
         return response()->json(['message' => 'Heartbeat received.'], 200);
     }
 
-
-    public function getMeetingStatus(string $meetId): \Illuminate\Http\JsonResponse
+    public function getDetailsMeeting(Meeting $meeting): JsonResponse
     {
-        $meeting = Meeting::where('meet_id', $meetId)->first();
+        if ($meeting->status === 'complete') {
+            $meetingDetails = $this->meetingService->getMeetingDetails($meeting);
 
-        if (!$meeting) {
-            return response()->json(['status' => 'not_found'], 404);
+            return Response::success(
+                'Meeting details retrieved successfully!',
+                new MeetingResource($meetingDetails)
+            );
+        } else {
+            return Response::success(
+                'Active meeting status retrieved successfully!',
+                new ActiveMeetingResource($meeting)
+            );
         }
-        return response()->json([
-            'status' => $meeting->status,
-            'message' => $meeting->status === 'active'
-                ? 'in progress, you can join with url'
-                : 'finished',
-            'url' => 'https://meet.google.com/'.$meeting->meet_id,
-        ], 200);
+    }
+    public function getSummary(Meeting $meeting): JsonResponse
+    {
+        $summaries = $this->meetingService->getMeetingSummaries($meeting);
+
+        if ($summaries->isEmpty()) {
+            return Response::error('No summary found for this meeting.', 404);
+        }
+        return Response::success(
+            'Summaries retrieved successfully!',
+            SummaryResource::collection($summaries)
+        );
+    }
+
+    public function getTranscript(Meeting $meeting): JsonResponse
+    {
+        $transcript = $this->meetingService->getFinalTranscript($meeting);
+
+        if (!$transcript) {
+            return Response::error('Final transcript not found for this meeting.', 404);
+        }
+        return Response::success(
+            'Transcript retrieved successfully!',
+            new TranscriptResource($transcript)
+        );
     }
 }

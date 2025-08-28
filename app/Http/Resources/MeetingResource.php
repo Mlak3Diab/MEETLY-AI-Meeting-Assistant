@@ -15,8 +15,10 @@ class MeetingResource extends JsonResource
             'title' => $this->title,
             'duration' => $this->duration,
             'date' => $this->meeting_date,
+            'status' => $this->status,
+            'number_of_speakers' => $this->number_of_speakers,
             'speakers' => SpeakerResource::collection($this->whenLoaded('speakers')),
-            'transcripts' => TranscriptResource::collection($this->whenLoaded('transcripts')),
+            'transcripts' => new TranscriptResource($this->whenLoaded('transcripts')),
         ];
     }
 }

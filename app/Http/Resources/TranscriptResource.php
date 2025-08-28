@@ -11,7 +11,9 @@ class TranscriptResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'content_excerpt' => Str::limit($this->content, 150),
+            'id' => $this->id,
+            'meeting_id' => $this->meeting_id,
+            'content' => $this->content,
         ];
     }
 }

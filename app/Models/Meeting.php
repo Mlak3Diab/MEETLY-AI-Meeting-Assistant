@@ -24,7 +24,7 @@ class Meeting extends Model
     {
         return $this->hasMany(Summary::class);
     }
-    public function transcript()
+    public function transcripts()
     {
         return $this->hasOne(Transcript::class);
     }

@@ -18,8 +18,7 @@ class CaptionController extends Controller
 
     public function finalizeMeetingTranscript(string $meetId): \Illuminate\Http\JsonResponse
     {
-//        // Get the current user's name to replace "You"
-//        $currentUserName =auth()->user()->name;
+
         $meeting = Meeting::where('meet_id', $meetId)->first();
         if (!$meeting) {
             return response()->json(['message' => 'Meeting not found.'], 404);
@@ -106,20 +105,6 @@ class CaptionController extends Controller
         return response()->json(['message' => 'Transcript finalized successfully.', 'meetingId' => $meetId], 200);
          }
 
-
-    public function getFinalTranscript(string $meetId)
-    {
-        $transcript = Transcript::where('meeting_id', $meetId)->first();
-
-        if (!$transcript) {
-            return response()->json(['message' => 'Final transcript not found for this meeting.'], 404);
-        }
-
-        return response()->json([
-            'meeting_id' => $transcript->meeting_id,
-            'content' => $transcript->content,
-        ]);
-    }
 
     public function uploadRawCaptionFile(Request $request): \Illuminate\Http\JsonResponse
     {

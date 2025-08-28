@@ -33,7 +33,6 @@ class AuthService
 
                 return $token;
         }}
-
         return null;
     }
 }
