@@ -26,9 +26,6 @@ class TranscriptSeeder extends Seeder
             'meeting_id' => function () use ($meetingIds) {
                 return $meetingIds->random();
             },
-            'speaker_id' => function () use ($speakerIds) {
-                return $speakerIds->random();
-            },
         ]);
     }
 }

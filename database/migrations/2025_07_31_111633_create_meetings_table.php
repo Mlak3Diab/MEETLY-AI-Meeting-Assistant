@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('meetings', function (Blueprint $table) {
             $table->id();
-            $table->string('meet_id')->unique()->comment('Unique ID from Google Meet URL');
+            $table->string('meet_id')->unique()->comment('Unique ID from Google Meet URL')->nullable();
             $table->timestamp('last_heartbeat_at')->nullable();
             $table->string('title');
             $table->integer('duration')->nullable();
