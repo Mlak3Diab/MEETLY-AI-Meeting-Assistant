@@ -20,7 +20,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'google_access_token',
         'google_refresh_token',
-        'google_token_expires_at'
+        'google_token_expires_at',
+        'linking_code',
+        'linking_code_expires_at'
     ];
     protected $hidden = [
         'password',

@@ -20,6 +20,10 @@ return new class extends Migration
             $table->text('google_access_token')->nullable();
             $table->text('google_refresh_token')->nullable();
             $table->timestamp('google_token_expires_at')->nullable();
+            // --- New columns for linking code ---
+            $table->string('linking_code')->nullable()->unique();
+            $table->timestamp('linking_code_expires_at')->nullable();
+
             $table->rememberToken();
             $table->timestamps();
         });
