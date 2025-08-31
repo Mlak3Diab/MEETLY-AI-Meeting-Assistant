@@ -20,7 +20,7 @@ class MeetingResource extends JsonResource
             'status' => $this->status,
             'number_of_speakers' => $this->number_of_speakers,
             'speakers' => SpeakerResource::collection($this->whenLoaded('speakers')),
-            'transcripts' => new TranscriptResource($this->whenLoaded('transcripts')),
+            'transcript' => new TranscriptResource($this->whenLoaded('transcripts')),
         ];
     }
 }
