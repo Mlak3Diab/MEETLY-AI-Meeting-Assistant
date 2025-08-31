@@ -13,6 +13,7 @@ class MeetingFactory extends Factory
             'duration' => fake()->numberBetween(30, 120),
             'meeting_date' => fake()->dateTimeBetween('-1 year', 'now'),
             'number_of_speakers' => fake()->numberBetween(1, 5),
+            'status' => $this->faker->randomElement(['active', 'complete']),
         ];
     }
 }
