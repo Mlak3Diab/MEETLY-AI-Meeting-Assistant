@@ -12,6 +12,8 @@ class MeetingResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'id' => $this->id,
+            'meet_id' => $this->meet_id,
             'title' => $this->title,
             'duration' => $this->duration,
             'date' => $this->meeting_date,

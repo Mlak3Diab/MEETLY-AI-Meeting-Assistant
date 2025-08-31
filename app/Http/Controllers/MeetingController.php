@@ -23,11 +23,8 @@ class MeetingController extends Controller
         $this->meetingService = $meetingService;
     }
 
-    /**
-     * Get all meetings for the authenticated user.
-     *
-     * @return JsonResponse
-     */
+
+
     public function getUserMeetings(): JsonResponse
     {
         $user = auth()->user();
@@ -38,7 +35,19 @@ class MeetingController extends Controller
 
         $meetings = $this->meetingService->getUserMeetings($user);
 
-        return Response::success('Meetings retrieved successfully!', MeetingResource::collection($meetings));
+        $formattedMeetings = $meetings->map(function ($meeting) {
+            if ($meeting->status === 'complete') {
+                $details = $this->meetingService->getMeetingDetails($meeting);
+                return new MeetingResource($details);
+            } else {
+                return new ActiveMeetingResource($meeting);
+            }
+        });
+
+        return Response::success(
+            'Meetings retrieved successfully!',
+            $formattedMeetings
+        );
     }
 
     /**
@@ -100,22 +109,6 @@ class MeetingController extends Controller
         return response()->json(['message' => 'Heartbeat received.'], 200);
     }
 
-    public function getDetailsMeeting(Meeting $meeting): JsonResponse
-    {
-        if ($meeting->status === 'complete') {
-            $meetingDetails = $this->meetingService->getMeetingDetails($meeting);
-
-            return Response::success(
-                'Meeting details retrieved successfully!',
-                new MeetingResource($meetingDetails)
-            );
-        } else {
-            return Response::success(
-                'Active meeting status retrieved successfully!',
-                new ActiveMeetingResource($meeting)
-            );
-        }
-    }
     public function getSummary(Meeting $meeting): JsonResponse
     {
         $summaries = $this->meetingService->getMeetingSummaries($meeting);

@@ -18,8 +18,8 @@ class ActiveMeetingResource extends JsonResource
             'id' => $this->id,
             'meet_id' => $this->meet_id,
             'title' => $this->title,
-            'last_heartbeat_at' => $this->last_heartbeat_at,
             'status' => $this->status,
+            'transcripts' => new TranscriptResource($this->whenLoaded('transcripts')),
             'message' => 'Meeting is in progress, you can join with the url.',
             'url' => 'https://meet.google.com/' . $this->meet_id,
         ];
