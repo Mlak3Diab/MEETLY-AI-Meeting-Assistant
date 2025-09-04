@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers;
+use App\Models\Speaker;
 use App\Models\Task;
 use App\Services\GoogleCalendarService;
 use App\Services\TaskExtractionService;
@@ -31,6 +32,7 @@ class CaptionController extends Controller
         }
 
         $allCaptions = new Collection();
+        $uniqueSpeakersNames = collect();
         foreach ($captionFileRecords as $record) {
             $uploaderUser = $record->user;
             if ($uploaderUser) {
@@ -45,6 +47,22 @@ class CaptionController extends Controller
                     });
                     $allCaptions = $allCaptions->merge($modifiedCaptions);
                 }}
+
+            $uniqueSpeakersNames = $allCaptions->pluck('speaker')->unique()->values();
+
+            $meeting->speakers()->delete();
+
+            $speakersToCreate = $uniqueSpeakersNames->map(function ($name) use ($meeting) {
+                return [
+                    'name' => $name,
+                    'meeting_id' => $meeting->id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            })->all();
+
+            Speaker::insert($speakersToCreate);
+            $meeting->update(['number_of_speakers' => $uniqueSpeakersNames->count()]);
         }
 
         $uniqueCaptions = [];

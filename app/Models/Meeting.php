@@ -9,6 +9,10 @@ class Meeting extends Model
     use HasFactory;
     protected $fillable = ['meet_id','last_heartbeat_at', 'title', 'duration', 'meeting_date', 'number_of_speakers','status'];
 
+    protected $casts = [
+        'created_at' => 'datetime',
+        'last_heartbeat_at' => 'datetime',
+    ];
     public function speakers()
     {
         return $this->hasMany(Speaker::class);

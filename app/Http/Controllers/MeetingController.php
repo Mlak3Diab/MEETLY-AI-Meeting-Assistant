@@ -35,10 +35,8 @@ class MeetingController extends Controller
             return Response::error('User not authenticated.', 401);
         }
 
-        // استرجاع كلمة البحث من الطلب
         $searchTerm = $request->query('search');
 
-        // استدعاء خدمة الاجتماعات مع تمرير كلمة البحث
         $meetings = $this->meetingService->getUserMeetings($user, $searchTerm);
 
         $formattedMeetings = $meetings->map(function ($meeting) {
