@@ -17,7 +17,7 @@ class ActiveMeetingResource extends JsonResource
         return [
             'id' => $this->id,
             'meet_id' => $this->meet_id,
-            'date' => $this->date,
+            'date' => $this->meeting_date,
             'title' => $this->title,
             'status' => $this->status,
             'message' => 'Meeting is in progress, you can join with the url.',
