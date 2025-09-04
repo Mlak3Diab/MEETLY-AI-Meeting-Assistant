@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers;
+use App\Models\Speaker;
 use App\Models\Task;
 use App\Services\GoogleCalendarService;
 use App\Services\TaskExtractionService;
@@ -32,6 +33,7 @@ class CaptionController extends Controller
         }
 
         $allCaptions = new Collection();
+        $uniqueSpeakersNames = collect();
         foreach ($captionFileRecords as $record) {
             $uploaderUser = $record->user;
             if ($uploaderUser) {
@@ -45,8 +47,23 @@ class CaptionController extends Controller
                         return $caption;
                     });
                     $allCaptions = $allCaptions->merge($modifiedCaptions);
-                }
-            }
+                }}
+
+            $uniqueSpeakersNames = $allCaptions->pluck('speaker')->unique()->values();
+
+            $meeting->speakers()->delete();
+
+            $speakersToCreate = $uniqueSpeakersNames->map(function ($name) use ($meeting) {
+                return [
+                    'name' => $name,
+                    'meeting_id' => $meeting->id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            })->all();
+
+            Speaker::insert($speakersToCreate);
+            $meeting->update(['number_of_speakers' => $uniqueSpeakersNames->count()]);
         }
 
         $uniqueCaptions = [];
@@ -81,6 +98,7 @@ class CaptionController extends Controller
                     break;
                 }
             }
+
 
             if (!$isDuplicate) {
                 $uniqueCaptions[] = [
@@ -128,7 +146,6 @@ class CaptionController extends Controller
         // Return a success message and the meeting ID for the frontend to use
         return response()->json(['message' => 'Transcript finalized successfully.', 'meetingId' => $meetId], 200);
     }
-
 
 
     public function uploadRawCaptionFile(Request $request): \Illuminate\Http\JsonResponse

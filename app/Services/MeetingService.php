@@ -17,9 +17,25 @@ class MeetingService
      * @param  User  $user
      * @return \Illuminate\Http\Resources\Json\ResourceCollection
      */
-    public function getUserMeetings(User $user): Collection
+//    public function getUserMeetings(User $user): Collection
+//    {
+//        return $user->meetings()->with(['speakers', 'transcripts'])->get();
+//    }
+
+    public function getUserMeetings(User $user, ?string $searchTerm = null): Collection
     {
-        return $user->meetings()->with(['speakers', 'transcripts'])->get();
+        $query = $user->meetings()->with(['speakers', 'transcripts']);
+
+        if ($searchTerm) {
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('title', 'like', "%{$searchTerm}%")
+                    ->orWhereHas('speakers', function ($subQuery) use ($searchTerm) {
+                        $subQuery->where('name', 'like', "%{$searchTerm}%");
+                    })
+                    ->orWhere('meeting_date', 'like', "%{$searchTerm}%");
+            });
+        }
+        return $query->get();
     }
     public function updateMeetingTitle(Meeting $meeting, string $newTitle): Meeting
     {
