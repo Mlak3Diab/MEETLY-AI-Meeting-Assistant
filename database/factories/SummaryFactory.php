@@ -10,7 +10,7 @@ class SummaryFactory extends Factory
     public function definition(): array
     {
         return [
-            'meeting_id' => Meeting::factory(),
+//            'meeting_id' => Meeting::factory(),
             'summary_text' => fake()->realText(800),
         ];
     }

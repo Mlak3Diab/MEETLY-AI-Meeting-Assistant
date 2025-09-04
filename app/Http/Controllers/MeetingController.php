@@ -11,6 +11,7 @@ use App\Models\Meeting;
 use App\Services\MeetingService;
 use App\Http\Responses\Response;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -25,7 +26,8 @@ class MeetingController extends Controller
 
 
 
-    public function getUserMeetings(): JsonResponse
+
+    public function getUserMeetings(Request $request): JsonResponse
     {
         $user = auth()->user();
 
@@ -33,7 +35,11 @@ class MeetingController extends Controller
             return Response::error('User not authenticated.', 401);
         }
 
-        $meetings = $this->meetingService->getUserMeetings($user);
+        // استرجاع كلمة البحث من الطلب
+        $searchTerm = $request->query('search');
+
+        // استدعاء خدمة الاجتماعات مع تمرير كلمة البحث
+        $meetings = $this->meetingService->getUserMeetings($user, $searchTerm);
 
         $formattedMeetings = $meetings->map(function ($meeting) {
             if ($meeting->status === 'complete') {
@@ -49,6 +55,30 @@ class MeetingController extends Controller
             $formattedMeetings
         );
     }
+//    public function getUserMeetings(): JsonResponse
+//    {
+//        $user = auth()->user();
+//
+//        if (!$user) {
+//            return Response::error('User not authenticated.', 401);
+//        }
+//
+//        $meetings = $this->meetingService->getUserMeetings($user);
+//
+//        $formattedMeetings = $meetings->map(function ($meeting) {
+//            if ($meeting->status === 'complete') {
+//                $details = $this->meetingService->getMeetingDetails($meeting);
+//                return new MeetingResource($details);
+//            } else {
+//                return new ActiveMeetingResource($meeting);
+//            }
+//        });
+//
+//        return Response::success(
+//            'Meetings retrieved successfully!',
+//            $formattedMeetings
+//        );
+//    }
 
     /**
      * Update a specific meeting's title.

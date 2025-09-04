@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             MeetingSeeder::class,
             SpeakerSeeder::class,
-            SummarySeeder::class,
+//            SummarySeeder::class,
             TranscriptSeeder::class,
         ]);
     }
