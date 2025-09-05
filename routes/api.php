@@ -15,7 +15,7 @@ use App\Http\Controllers\VerificationController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
-Route::get('/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+Route::get('/google/oauth/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
 // New public route to verify the linking code
 Route::post('/verify-linking-code', [AuthController::class, 'verifyLinkingCode']);
 
