@@ -4,6 +4,7 @@ use App\Models\Speaker;
 use App\Models\Task;
 use App\Services\GoogleCalendarService;
 use App\Services\TaskExtractionService;
+use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Meeting;
@@ -98,6 +99,7 @@ class CaptionController extends Controller
                 }
             }
 
+
             if (!$isDuplicate) {
                 $uniqueCaptions[] = [
                     'speaker' => $speaker,
@@ -119,9 +121,31 @@ class CaptionController extends Controller
             ['content' => $finalContent]
         );
 
+        try {
+            $client = new Client();
+            $userIds = $meeting->users()->pluck('users.id')->toArray();
+            foreach ($userIds as $userId) {
+                $response = $client->post('http://127.0.0.1:8005/ingest', [
+                    'json' => [
+                        'user_id' => $userId,
+                        'content' => $finalContent,
+                    ],
+                ]);
+
+                if ($response->getStatusCode() === 200) {
+                    Log::info("Successfully ingested transcript for user {$userId} to GRAG.");
+                } else {
+                    Log::error("Failed to ingest transcript to GRAG for user {$userId}. Status: {$response->getStatusCode()}, Response: {$response->getBody()}");
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error("Error ingesting to GRAG: {$e->getMessage()}, Trace: {$e->getTraceAsString()}");
+            throw $e;
+        }
+
         // Return a success message and the meeting ID for the frontend to use
         return response()->json(['message' => 'Transcript finalized successfully.', 'meetingId' => $meetId], 200);
-         }
+    }
 
 
     public function uploadRawCaptionFile(Request $request): \Illuminate\Http\JsonResponse

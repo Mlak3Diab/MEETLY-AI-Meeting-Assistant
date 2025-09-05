@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaptionController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\GragController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Http\Request;
@@ -36,6 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/meetings/details/{meeting}', [MeetingController::class, 'getDetailsMeeting']);
     Route::get('/meetings/summary/{meeting}', [MeetingController::class, 'getSummary']);
     Route::get('/meetings/transcript/{meeting}', [MeetingController::class, 'getTranscript']);
+    Route::post('/ask-grag', [GragController::class, 'askGrag']);
+    Route::get('/chat-history', [GragController::class, 'getChatHistory']);
 
     Route::get('/user', function (Request $request) {
         return $request->user();
