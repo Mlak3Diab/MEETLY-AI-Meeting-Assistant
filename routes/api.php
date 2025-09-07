@@ -28,6 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/meetings/{meeting}', [MeetingController::class, 'deleteMeeting']);
     // AI & Transcription Routes
     Route::post('/upload-raw-caption-file', [CaptionController::class, 'uploadRawCaptionFile']);
+    Route::post('/upload-caption-file', [CaptionController::class, 'uploadCaptionFile']);
+
     // Heartbeat System for meeting status
     Route::post('/meetings/heartbeat/{meetId}', [MeetingController::class, 'heartbeat']);
     Route::post('/tasks/process-and-create/{meetId}', [TaskController::class, 'processAndCreateEvents']);

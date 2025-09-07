@@ -14,6 +14,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use App\Models\Summary;
+use Illuminate\Support\Facades\Http;
 
 class CaptionController extends Controller
 {
@@ -182,6 +185,114 @@ class CaptionController extends Controller
         } catch (\Exception $e) {
             Log::error("Error uploading raw transcript file for user {$user->id}: " . $e->getMessage());
             return response()->json(['message' => 'Failed to upload raw transcript file.'], 500);
+        }
+    }
+
+    public function uploadCaptionFile(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $user = $request->user();
+
+        // 1. التحقق من صحة الطلب
+        $request->validate([
+            'captionFile' => 'required|file|mimes:txt|max:2048',
+            'meetingId' => 'nullable|string|max:255',
+        ]);
+
+        $file = $request->file('captionFile');
+        $meetingIdFromRequest = $request->input('meetingId');
+
+        try {
+            $meetingId = $meetingIdFromRequest ?? 'meeting-' . Str::uuid()->toString();
+
+            $meeting = Meeting::firstOrCreate(
+                ['meet_id' => $meetingId],
+                [
+                    'title' => 'Unnamed Meeting - ' . $meetingId,
+                    'meeting_date' => now(),
+                    'last_heartbeat_at' => now(),
+                    'duration' => 10,
+                    'status' => 'complete',
+                ]
+            );
+
+            if (!$meeting->wasRecentlyCreated) {
+                $meeting->update([
+                    'last_heartbeat_at' => now(),
+                    'duration' => 10,
+                    'status' => 'complete',
+                ]);
+            }
+
+            $meeting->users()->syncWithoutDetaching([$user->id]);
+
+            // 2. قراءة محتوى الملف وتخزينه في جداول CaptionFile و Transcript
+            $fileContents = $file->get();
+            $captionFile = new CaptionFile();
+            $captionFile->user_id = $user->id;
+            $captionFile->meeting_id = $meetingId;
+            $captionFile->raw_captions = $fileContents;
+            $captionFile->save();
+
+            $transcript = Transcript::updateOrCreate(
+                ['meeting_id' => $meeting->id],
+                ['content' => $fileContents]
+            );
+
+            try {
+                $summarizerUrl = env('SUMMARIZER_API_URL');
+                if (!$summarizerUrl) {
+                    Log::error("SUMMARIZER_API_URL is not set in the environment.");
+                } else {
+                    Log::info("Attempting to connect to: " . $summarizerUrl);
+                    $response = Http::timeout(120)->post($summarizerUrl, [
+                        'transcript' => $fileContents,
+                    ]);
+
+                    if ($response->successful()) {
+                        $summaryText = $response->json('summary');
+
+                        // حفظ الملخص في جدول summaries
+                        $meeting->summaries()->updateOrCreate(
+                            ['meeting_id' => $meeting->id],
+                            ['summary_text' => $summaryText]
+                        );
+                        Log::info("Successfully summarized and saved for meeting {$meetingId}.");
+                    } else {
+                        Log::error("Failed to summarize meeting {$meetingId}. Status: {$response->status()}. Body: {$response->body()}");
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error("Error with summarization API: " . $e->getMessage());
+            }
+
+            // 4. إرسال المحتوى إلى API الخارجي (GRAG)
+            try {
+                $client = new Client();
+                $userIds = $meeting->users()->pluck('users.id')->toArray();
+                foreach ($userIds as $userId) {
+                    $response = $client->post('http://127.0.0.1:8005/ingest', [
+                        'json' => [
+                            'user_id' => $userId,
+                            'content' => $fileContents,
+                        ],
+                    ]);
+
+                    if ($response->getStatusCode() === 200) {
+                        Log::info("Successfully ingested transcript for user {$userId} to GRAG.");
+                    } else {
+                        Log::error("Failed to ingest transcript to GRAG for user {$userId}. Status: {$response->getStatusCode()}, Response: {$response->getBody()}");
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error("Error ingesting to GRAG: {$e->getMessage()}, Trace: {$e->getTraceAsString()}");
+            }
+
+            Log::info("Caption file uploaded and transcript created for user {$user->id}, meeting {$meetingId}.");
+            return response()->json(['message' => 'Caption file uploaded and transcript created successfully.', 'meetingId' => $meetingId], 200);
+
+        } catch (\Exception $e) {
+            Log::error("Error uploading caption file for user {$user->id}: " . $e->getMessage());
+            return response()->json(['message' => 'Failed to upload caption file.'], 500);
         }
     }
 }
